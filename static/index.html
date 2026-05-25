@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CheapFlight - 机票价格监控</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>✈ CheapFlight</h1>
+    <p>中国出发机票价格监控 · 实时提醒 · CNY 显示</p>
+  </div>
+</header>
+
+<nav>
+  <button data-tab="search" onclick="switchTab('search')" class="active">🔍 搜索航班</button>
+  <button data-tab="watches" onclick="switchTab('watches')">📋 价格监控</button>
+  <button data-tab="settings" onclick="switchTab('settings')">⚙️ 设置</button>
+</nav>
+
+<main>
+
+  <!-- Search Tab -->
+  <div id="tab-search" class="tab-content">
+    <div id="search-banner"></div>
+
+    <div class="card">
+      <h2>搜索航班</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>出发地（城市名或IATA）</label>
+          <input id="origin" type="text" placeholder="如：北京 或 PEK" value="北京">
+        </div>
+        <div class="form-group">
+          <label>目的地（城市名或IATA）</label>
+          <input id="destination" type="text" placeholder="如：上海 或 PVG">
+        </div>
+        <div class="form-group">
+          <label>出发日期</label>
+          <input id="dep-date" type="date">
+        </div>
+        <div class="form-group" id="ret-date-group" style="display:none">
+          <label>返程日期</label>
+          <input id="ret-date" type="date">
+        </div>
+        <div class="form-group">
+          <label>航程类型</label>
+          <select id="trip-type" onchange="toggleReturnDate()">
+            <option value="oneway">单程</option>
+            <option value="roundtrip">往返</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>舱位</label>
+          <select id="cabin">
+            <option value="ECONOMY">经济舱</option>
+            <option value="PREMIUM_ECONOMY">超级经济舱</option>
+            <option value="BUSINESS">商务舱</option>
+            <option value="FIRST">头等舱</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>成人人数</label>
+          <select id="adults">
+            <option value="1">1人</option>
+            <option value="2">2人</option>
+            <option value="3">3人</option>
+            <option value="4">4人</option>
+          </select>
+        </div>
+      </div>
+      <button id="search-btn" class="btn btn-primary" onclick="doSearch()">搜索航班</button>
+    </div>
+
+    <div class="card" id="results-card" style="display:block">
+      <h2>搜索结果</h2>
+      <div id="search-results">
+        <div class="alert-banner info">
+          支持查询中国出发的国内、国际航班。出发地/目的地可输入城市名（如"北京"）或 IATA 代码（如"PEK"）。<br>
+          <strong>注意</strong>：需要在 .env 文件中配置 Amadeus API Key 才能查询真实价格。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Watches Tab -->
+  <div id="tab-watches" class="tab-content" style="display:none">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h2 style="margin:0">价格监控列表</h2>
+        <button class="btn btn-sm btn-outline" onclick="loadWatches()">刷新</button>
+      </div>
+      <div id="watches-list">
+        <div class="loading">加载中...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Tab -->
+  <div id="tab-settings" class="tab-content" style="display:none">
+    <div id="settings-banner"></div>
+    <div class="card">
+      <h2>Bark 推送设置</h2>
+      <p style="font-size:.88rem;color:#718096;margin-bottom:16px">
+        Bark 是一款 iOS 应用，可接收自定义推送通知。
+        <a href="https://bark.day.app" target="_blank" style="color:#1a56db">下载 Bark App</a> 后获取您的 Device Key。
+      </p>
+      <div id="settings-form">
+        <div class="form-grid" style="grid-template-columns: 1fr;">
+          <div class="form-group">
+            <label>Bark Device Key</label>
+            <input id="s-bark-key" type="text" placeholder="从 Bark App 中复制您的 Key">
+          </div>
+          <div class="form-group">
+            <label>Bark 服务器地址（默认官方服务器）</label>
+            <input id="s-bark-server" type="text" placeholder="https://api.day.app">
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:4px">
+          <button class="btn btn-primary" onclick="saveSettings()">保存设置</button>
+          <button class="btn btn-outline" onclick="testBark()">发送测试推送</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Amadeus API 配置</h2>
+      <div class="alert-banner info">
+        本应用使用 <strong>Amadeus API</strong> 获取实时航班价格数据。<br>
+        请前往 <strong>developers.amadeus.com</strong> 注册免费账号，获取 API Key 后填写到项目根目录的 <code>.env</code> 文件中：
+        <pre style="margin-top:8px;background:#fff;padding:10px;border-radius:6px;font-size:.82rem">AMADEUS_CLIENT_ID=你的ClientId
+AMADEUS_CLIENT_SECRET=你的ClientSecret
+AMADEUS_HOSTNAME=test</pre>
+        测试环境（test）使用模拟数据，生产环境（production）返回真实价格。
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>常用机场 IATA 代码</h2>
+      <div id="airports-list" style="font-size:.85rem;line-height:2">加载中...</div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Add Watch Modal -->
+<div id="add-watch-modal" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeAddWatch()">
+  <div class="modal">
+    <h3>添加价格监控</h3>
+    <div class="form-grid" style="grid-template-columns:1fr 1fr">
+      <div class="form-group"><label>出发地</label><input id="aw-origin" readonly></div>
+      <div class="form-group"><label>目的地</label><input id="aw-destination" readonly></div>
+      <div class="form-group"><label>出发日期</label><input id="aw-dep-date" type="date" readonly></div>
+      <div class="form-group"><label>返程日期</label><input id="aw-ret-date" type="date" readonly></div>
+      <div class="form-group"><label>航程类型</label><input id="aw-trip-type" readonly></div>
+      <div class="form-group"><label>舱位</label><input id="aw-cabin" readonly></div>
+      <div class="form-group"><label>人数</label><input id="aw-adults" type="number" readonly></div>
+      <div class="form-group">
+        <label>目标价（CNY，可选）</label>
+        <input id="aw-alert-price" type="number" placeholder="低于此价格时推送通知">
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <label>Bark Device Key（可选，用于价格提醒）</label>
+        <input id="aw-bark-key" type="text" placeholder="从 Bark App 获取">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeAddWatch()">取消</button>
+      <button class="btn btn-primary" onclick="submitAddWatch()">确认添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- Chart Modal -->
+<div id="chart-modal" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeChart()">
+  <div class="modal" style="max-width:700px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h3 id="chart-title" style="margin:0">价格趋势（近30天）</h3>
+      <button class="btn btn-sm btn-outline" onclick="closeChart()">关闭</button>
+    </div>
+    <div class="chart-container">
+      <canvas id="price-chart"></canvas>
+    </div>
+    <p style="font-size:.78rem;color:#a0aec0;margin-top:10px;text-align:center">
+      价格每小时自动更新一次 · 红色虚线为目标价格
+    </p>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+<script>
+  // Load airports list on settings tab
+  document.querySelector('[data-tab="settings"]').addEventListener('click', async () => {
+    try {
+      const resp = await fetch('/api/flights/airports');
+      const data = await resp.json();
+      const el = document.getElementById('airports-list');
+      el.innerHTML = data.map(a => `<span style="margin-right:16px"><strong>${a.city}</strong>: ${a.codes.join(' / ')}</span>`).join('');
+    } catch (_) {}
+  });
+</script>
+</body>
+</html>
