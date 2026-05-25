@@ -3,9 +3,7 @@ import os
 
 load_dotenv()
 
-AMADEUS_CLIENT_ID = os.getenv("AMADEUS_CLIENT_ID", "")
-AMADEUS_CLIENT_SECRET = os.getenv("AMADEUS_CLIENT_SECRET", "")
-AMADEUS_HOSTNAME = os.getenv("AMADEUS_HOSTNAME", "test")
+SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")
 BARK_SERVER = os.getenv("BARK_SERVER", "https://api.day.app")
 
 CHINA_AIRPORTS = {

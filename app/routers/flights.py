@@ -18,11 +18,11 @@ class SearchRequest(BaseModel):
 
 @router.post("/search")
 def search_flights(req: SearchRequest):
-    from app.amadeus_client import search_flights as do_search
-    from app.config import AMADEUS_CLIENT_ID
+    from app.serpapi_client import search_flights as do_search
+    from app.config import SERPAPI_KEY
 
-    if not AMADEUS_CLIENT_ID:
-        raise HTTPException(status_code=503, detail="Amadeus API not configured. Please set AMADEUS_CLIENT_ID and AMADEUS_CLIENT_SECRET in .env")
+    if not SERPAPI_KEY:
+        raise HTTPException(status_code=503, detail="SerpApi key not configured. Please set SERPAPI_KEY in .env")
 
     origin = resolve_iata(req.origin)
     destination = resolve_iata(req.destination)

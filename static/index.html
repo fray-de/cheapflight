@@ -80,8 +80,8 @@
       <h2>搜索结果</h2>
       <div id="search-results">
         <div class="alert-banner info">
-          支持查询中国出发的国内、国际航班。出发地/目的地可输入城市名（如"北京"）或 IATA 代码（如"PEK"）。<br>
-          <strong>注意</strong>：需要在 .env 文件中配置 Amadeus API Key 才能查询真实价格。
+          支持查询中国出发的国内、国际航班（Google Flights 数据）。出发地/目的地可输入城市名（如"北京"）或 IATA 代码（如"PEK"）。<br>
+          <strong>注意</strong>：需要在 .env 文件中配置 SERPAPI_KEY 才能查询真实价格，前往 <a href="https://serpapi.com" target="_blank">serpapi.com</a> 免费注册获取。
         </div>
       </div>
     </div>
@@ -128,14 +128,13 @@
     </div>
 
     <div class="card">
-      <h2>Amadeus API 配置</h2>
+      <h2>SerpApi 配置</h2>
       <div class="alert-banner info">
-        本应用使用 <strong>Amadeus API</strong> 获取实时航班价格数据。<br>
-        请前往 <strong>developers.amadeus.com</strong> 注册免费账号，获取 API Key 后填写到项目根目录的 <code>.env</code> 文件中：
-        <pre style="margin-top:8px;background:#fff;padding:10px;border-radius:6px;font-size:.82rem">AMADEUS_CLIENT_ID=你的ClientId
-AMADEUS_CLIENT_SECRET=你的ClientSecret
-AMADEUS_HOSTNAME=test</pre>
-        测试环境（test）使用模拟数据，生产环境（production）返回真实价格。
+        本应用使用 <strong>SerpApi</strong> 抓取 Google Flights 真实航班价格，覆盖中国国内及国际航线。<br>
+        注册地址：<a href="https://serpapi.com" target="_blank" style="color:#1a56db"><strong>serpapi.com</strong></a>（注册即送100次免费额度，无需信用卡）<br><br>
+        获取 API Key 后填写到项目根目录的 <code>.env</code> 文件中：
+        <pre style="margin-top:8px;background:#fff;padding:10px;border-radius:6px;font-size:.82rem">SERPAPI_KEY=你的ApiKey</pre>
+        个人监控几条航线每天约消耗 10～30 次，100次免费额度可用数天，付费计划 $50/月含5,000次。
       </div>
     </div>
 

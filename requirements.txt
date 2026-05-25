@@ -1,6 +1,6 @@
 fastapi>=0.111.0
 uvicorn[standard]>=0.30.0
-amadeus>=9.0.0
+google-search-results>=2.4.2
 sqlalchemy>=2.0.0
 apscheduler>=3.10.0
 requests>=2.32.0
