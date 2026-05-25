@@ -3,7 +3,6 @@ import os
 
 load_dotenv()
 
-SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")
 BARK_SERVER = os.getenv("BARK_SERVER", "https://api.day.app")
 
 CHINA_AIRPORTS = {

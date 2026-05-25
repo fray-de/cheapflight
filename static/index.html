@@ -80,8 +80,7 @@
       <h2>搜索结果</h2>
       <div id="search-results">
         <div class="alert-banner info">
-          支持查询中国出发的国内、国际航班（Google Flights 数据）。出发地/目的地可输入城市名（如"北京"）或 IATA 代码（如"PEK"）。<br>
-          <strong>注意</strong>：需要在 .env 文件中配置 SERPAPI_KEY 才能查询真实价格，前往 <a href="https://serpapi.com" target="_blank">serpapi.com</a> 免费注册获取。
+          数据来源：<strong>携程</strong>。出发地/目的地可输入城市名（如"北京"）或 IATA 代码（如"PEK"），无需 API Key，直接查询。
         </div>
       </div>
     </div>
@@ -128,13 +127,12 @@
     </div>
 
     <div class="card">
-      <h2>SerpApi 配置</h2>
+      <h2>数据来源说明</h2>
       <div class="alert-banner info">
-        本应用使用 <strong>SerpApi</strong> 抓取 Google Flights 真实航班价格，覆盖中国国内及国际航线。<br>
-        注册地址：<a href="https://serpapi.com" target="_blank" style="color:#1a56db"><strong>serpapi.com</strong></a>（注册即送100次免费额度，无需信用卡）<br><br>
-        获取 API Key 后填写到项目根目录的 <code>.env</code> 文件中：
-        <pre style="margin-top:8px;background:#fff;padding:10px;border-radius:6px;font-size:.82rem">SERPAPI_KEY=你的ApiKey</pre>
-        个人监控几条航线每天约消耗 10～30 次，100次免费额度可用数天，付费计划 $50/月含5,000次。
+        本应用直接爬取<strong>携程</strong>航班列表页的真实价格数据，无需任何 API Key，开箱即用。<br>
+        数据覆盖中国国内及国际航线，价格与携程网站显示一致（人民币 CNY）。<br><br>
+        仅需在 <code>.env</code> 文件中配置 Bark 推送（可选）：
+        <pre style="margin-top:8px;background:#fff;padding:10px;border-radius:6px;font-size:.82rem">BARK_SERVER=https://api.day.app</pre>
       </div>
     </div>
 

@@ -8,7 +8,7 @@ scheduler = BackgroundScheduler()
 
 def check_watch(watch_id: int):
     from app.database import SessionLocal, PriceWatch, PriceRecord
-    from app.serpapi_client import search_flights
+    from app.ctrip_client import search_flights
     from app.notifier import send_alert
 
     db = SessionLocal()

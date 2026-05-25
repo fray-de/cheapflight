@@ -18,11 +18,7 @@ class SearchRequest(BaseModel):
 
 @router.post("/search")
 def search_flights(req: SearchRequest):
-    from app.serpapi_client import search_flights as do_search
-    from app.config import SERPAPI_KEY
-
-    if not SERPAPI_KEY:
-        raise HTTPException(status_code=503, detail="SerpApi key not configured. Please set SERPAPI_KEY in .env")
+    from app.ctrip_client import search_flights as do_search
 
     origin = resolve_iata(req.origin)
     destination = resolve_iata(req.destination)

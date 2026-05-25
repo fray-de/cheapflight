@@ -109,10 +109,6 @@ def delete_watch(watch_id: int, db: Session = Depends(get_db)):
 @router.post("/{watch_id}/check")
 def manual_check(watch_id: int, db: Session = Depends(get_db)):
     from app.scheduler import check_watch
-    from app.config import SERPAPI_KEY
-
-    if not SERPAPI_KEY:
-        raise HTTPException(status_code=503, detail="Amadeus API not configured")
 
     watch = db.query(PriceWatch).filter(PriceWatch.id == watch_id).first()
     if not watch:
