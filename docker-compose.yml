@@ -1,0 +1,13 @@
+services:
+  cheapflight:
+    image: ${DOCKERHUB_USERNAME:-fray-de}/cheapflight:latest
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - cheapflight_data:/data
+    restart: unless-stopped
+
+volumes:
+  cheapflight_data:
